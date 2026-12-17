@@ -35,7 +35,7 @@
 
 1. **Clone or Download** this repository:
    ```bash
-   git clone https://github.com/<your-username>/CourseraCA-guna.dev.git
+   git clone https://github.com/Gunaseelan2008/CourseraCA-guna.dev.git
    ```
 2. Open your browser's Extensions page:
    - Chrome / Brave: `chrome://extensions`
