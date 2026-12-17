@@ -23,7 +23,9 @@
 
 ## Demo
 
-> **[Watch Full v2.0.0 Setup & Feature Walkthrough (`CourseraCA-guna.dev-Demo.mp4`)](demo/CourseraCA-guna.dev-Demo.mp4)**
+![CourseraCA-guna.dev Demo Preview](demo/demo-preview.gif)
+
+> **[Watch Full 1080p Setup & Walkthrough Video with Audio (`CourseraCA-guna.dev-Demo.mp4`)](demo/CourseraCA-guna.dev-Demo.mp4)**
 >
 > Shows **Download & Load Unpacked (Zero Login)** -> **Free Gemini API Key Setup** -> **1-Click Course Skip (`23/23` videos & readings completed)** -> **AI Quiz Solver (`Your grade: 100%` on Practice & Graded Module Challenges)**.
 
