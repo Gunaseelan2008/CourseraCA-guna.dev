@@ -10,6 +10,7 @@ release/
 # Local raw / large MP4 recordings (>50 MB kept outside git commits)
 *.mp4
 !demo/*.mp4
+git-videos/
 
 # Local environment & OS files
 .env
