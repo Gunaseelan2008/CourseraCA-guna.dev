@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CourseraCA-guna.dev</title>
+    <link rel="stylesheet" href="ui/popup.css" />
+  </head>
+  <body>
+    <!-- Animated Opening Splash -->
+    <div id="introSplash" class="intro-splash" aria-hidden="true">
+      <div class="splash-orbit">
+        <div class="splash-ring"></div>
+        <img src="../assets/guna-logo.png" class="splash-logo" alt="guna.dev logo" />
+      </div>
+      <div class="guna-code-pill">
+        <span class="tok-bracket">&lt;</span>
+        <span class="tok-guna">guna.</span><span class="tok-dev">dev</span>
+        <span class="tok-bracket">/&gt;</span>
+      </div>
+      <div class="splash-title">CourseraCA-guna.dev</div>
+      <div class="splash-bar"><span class="splash-bar-fill"></span></div>
+    </div>
+
+    <div class="app">
+      <header class="header flow-item" style="--d: 0.04s">
+        <div class="brand">
+          <div class="header-logo-wrap">
+            <img src="../assets/guna-logo.png" class="header-logo" alt="guna.dev" />
+            <span class="brand-dot" id="statusDot"></span>
+          </div>
+          <div>
+            <h1>CourseraCA-guna.dev</h1>
+            <p id="apiSubtitle" class="subtitle">Loading...</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="popoutBtn" class="icon-btn" title="Open Separate Pop-out Window" aria-label="Open Pop-out Window">
+            ⬈
+          </button>
+          <button id="openSettingsBtn" class="icon-btn" title="Open Settings" aria-label="Open Settings">
+            ⚙
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN APP VIEW (Direct access — no login required) -->
+      <div id="mainView" class="main-stack">
+        <div id="apiSetupBanner" class="user-bar hidden flow-item" style="--d: 0.08s">
+          <div class="user-meta">
+            <span class="user-email">Gemini API Key needed for Quiz</span>
+          </div>
+          <button id="setupApiBtn" class="link-btn link-accent">Set API Key</button>
+        </div>
+
+        <div class="metrics-bar flow-item" style="--d: 0.12s">
+          <div class="metric">
+            <span class="metric-label">Last Run</span>
+            <span id="lastTokens" class="metric-val">0 tok</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Cache Saved</span>
+            <span id="cachedHits" class="metric-val accent">0 Qs</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">Token Saver</span>
+            <span id="lowTokenBadge" class="metric-val accent">ON</span>
+          </div>
+        </div>
+
+        <section class="panel flow-item" style="--d: 0.16s">
+          <div class="panel-head">
+            <span class="panel-title">Course Videos &amp; Readings</span>
+            <span class="shortcut-chip"><kbd>Alt</kbd>+<kbd>S</kbd></span>
+          </div>
+
+          <button
+            id="skipCourseBtn"
+            class="btn-video"
+            title="Skip ALL video lectures and mark ALL readings as read across the entire course"
+          >
+            Skip Entire Course (All Vids + Reads)
+          </button>
+
+          <div id="courseProgressBox" class="course-progress-box hidden">
+            <div class="course-progress-head">
+              <span id="courseProgressLabel">Preparing course skip...</span>
+              <span id="courseProgressCount" class="course-count-badge">0 / 0 (0%)</span>
+            </div>
+            <div class="course-bar-track">
+              <div id="courseProgressFill" class="course-bar-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel flow-item" style="--d: 0.21s">
+          <div class="panel-head">
+            <span class="panel-title">Quiz Automation</span>
+            <span class="shortcut-chip"><kbd>Alt</kbd>+<kbd>Q</kbd></span>
+          </div>
+
+          <button id="solveQuizBtn" class="btn-primary">Solve Quiz (Low Token)</button>
+
+          <div class="btn-row">
+            <button id="freshSolveBtn" class="btn-secondary" title="Ignore local cache and re-ask Gemini">
+              Re-solve Fresh
+            </button>
+            <button id="captureFeedbackBtn" class="btn-secondary" title="Save graded answers from current page">
+              Save Feedback
+            </button>
+          </div>
+
+          <label class="mini-toggle">
+            <input type="checkbox" id="skipAnsweredToggle" />
+            <span>Skip already selected questions</span>
+          </label>
+        </section>
+
+        <div class="utility-row flow-item" style="--d: 0.27s">
+          <label class="mini-toggle">
+            <input type="checkbox" id="floatingPanelToggle" checked />
+            <span>Floating Panel</span>
+          </label>
+          <div class="utility-actions">
+            <button id="showFloatingBtn" class="link-btn link-accent">Show Panel</button>
+            <span style="color: var(--muted); font-size: 10px;">·</span>
+            <button id="clearHistoryBtn" class="link-btn">Clear Cache</button>
+          </div>
+        </div>
+
+        <div id="storageSummary" class="storage-text flow-item" style="--d: 0.29s; text-align: center;">
+          Feedback: 0 · Cache: 0
+        </div>
+      </div>
+
+      <div id="actionStatus" class="status-banner flow-item" style="--d: 0.31s" aria-live="polite">Ready</div>
+
+      <!-- Contact Details & Developer Attribution -->
+      <section class="contact-card flow-item" style="--d: 0.35s" aria-label="Contact Details">
+        <div class="contact-links">
+          <a
+            href="https://www.instagram.com/it.x._.mee._.guna.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-pill insta"
+            title="Instagram: @it.x._.mee._.guna.dev"
+          >
+            <svg viewBox="0 0 24 24" class="contact-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span>Instagram</span>
+          </a>
+          <a
+            href="https://www.linkedin.com/in/gunaseelan2008/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-pill linkedin"
+            title="LinkedIn: gunaseelan2008"
+          >
+            <svg viewBox="0 0 24 24" class="contact-icon" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+        </div>
+        <div class="dev-credit">
+          <span>Developer: <strong>Gunaseelan B</strong></span>
+          <span class="dev-tag">&lt;guna.dev /&gt;</span>
+        </div>
+      </section>
+
+      <footer class="footer flow-item" style="--d: 0.38s">
+        <span><kbd>Alt</kbd>+<kbd>Q</kbd> Quiz</span>
+        <span>·</span>
+        <span><kbd>Alt</kbd>+<kbd>S</kbd> Skip</span>
+        <span>·</span>
+        <span><kbd>Alt</kbd>+<kbd>W</kbd> Popup</span>
+      </footer>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

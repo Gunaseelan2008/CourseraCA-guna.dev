@@ -1,0 +1,13 @@
+{
+  "name": "coursera-quiz-extension",
+  "version": "2.0.0",
+  "description": "CourseraCA-guna.dev — Open-source Coursera quiz & video skip Chrome/Edge extension with Gemini AI",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "javascript-obfuscator": "^4.1.1"
+  }
+}

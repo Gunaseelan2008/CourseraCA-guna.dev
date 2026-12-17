@@ -1,0 +1,21 @@
+# Dependencies & build artifacts
+node_modules/
+coursera-quiz-extension/node_modules/
+coursera-quiz-extension/dist/
+
+# Local private releases & backups
+release/
+*.zip
+
+# Local raw / large MP4 recordings (>50 MB kept outside git commits)
+*.mp4
+!demo/*.mp4
+
+# Local environment & OS files
+.env
+.env.*
+.firebase/
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
