@@ -6,7 +6,7 @@ This document describes the extension architecture, module boundaries, multimoda
 
 ```mermaid
 flowchart TD
-    User["User (Chrome / Brave / Mises)"] --> Popup["Toolbar Popup (src/popup.html + popup.js)"]
+    User["User (Chrome / Brave)"] --> Popup["Toolbar Popup (src/popup.html + popup.js)"]
     User --> Settings["Settings Page (src/settings.html + settings.js)"]
     User --> Panel["Shadow DOM Floating Panel (src/content.js)"]
 

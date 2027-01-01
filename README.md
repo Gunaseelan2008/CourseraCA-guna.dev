@@ -77,14 +77,6 @@ No ZIP extracting or folder hunting needed!
 4. Click **Load unpacked** and select the **`coursera-quiz-extension`** folder.
 5. *(Optional for Quiz Solving)* Open **Settings** -> click **Get Free API Key** ([Google AI Studio](https://aistudio.google.com/api-keys)) -> paste your key -> **Test & Save Key**. *(Course video/reading skipping works even without an API key!)*
 
-### Option 3: Android Phones (Mises / Kiwi Browser)
-
-Chrome on Android does **not** support Chrome extensions, and Coursera's Google Sign-In blocks embedded WebView `.apk` wrappers (`disallowed_useragent`). To run this extension on Android:
-
-1. Install **Mises Browser** or **Kiwi Browser** from Google Play.
-2. Download **`CourseraCA-guna.dev-Android-Mises.zip`** from **[GitHub Releases](https://github.com/Gunaseelan2008/CourseraCA-guna.dev/releases/latest)**.
-3. Open **Extensions** -> toggle **Developer mode** ON -> tap **`+ (from .zip/.crx/.user.js)`** -> select the `.zip`.
-
 ---
 
 ## Keyboard Shortcuts

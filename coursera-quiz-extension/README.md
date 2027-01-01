@@ -2,7 +2,7 @@
 
 Manifest V3 Chrome / Brave extension package for **CourseraCA-guna.dev** by **Gunaseelan B** (`< guna.dev />`).
 
-See the root [`README.md`](../README.md) and [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) for full setup, Windows 1-click installer, Android Mises/Kiwi Browser instructions, and architecture diagrams.
+See the root [`README.md`](../README.md) and [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) for full setup, Windows 1-click installer instructions, and architecture diagrams.
 
 ## Quick Setup (Unpacked Source Load)
 

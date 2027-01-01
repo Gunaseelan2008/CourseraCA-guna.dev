@@ -6,7 +6,6 @@ All notable changes to **CourseraCA-guna.dev** are documented in this file. The 
 
 ### Added
 - **Windows One-Click Installer (GitHub Releases):** Prebuilt `CourseraCA-guna.dev-Setup.exe` published on GitHub Releases for guided 3-second Google Chrome and Brave setup (auto-extracts extension, opens extensions page, copies folder path to clipboard).
-- **Android Packaging (GitHub Releases):** `CourseraCA-guna.dev-Android-Mises.zip` published on GitHub Releases for Mises/Kiwi Browser users on Android.
 - **Modular Core Libraries:** Extracted pure helpers into `src/lib/gemini-core.js` and `src/lib/coursera-utils.js`.
 - **Automated Quality Tooling:**
   - `scripts/lint.mjs` (syntax checks, JSON validation, secret leak scanner, README Markdown image check).
