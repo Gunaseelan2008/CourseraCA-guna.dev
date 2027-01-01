@@ -16,7 +16,6 @@ namespace CourseraCASetup
         public const string AppVersion = "2.1.0";
         public const string ResourceName = "extension.zip";
         public const string ApiKeyUrl = "https://aistudio.google.com/api-keys";
-        public const string CourseraUrl = "https://www.coursera.org";
 
         public static string BaseInstallDir
         {
@@ -32,33 +31,6 @@ namespace CourseraCASetup
         public static string ExtensionDir
         {
             get { return Path.Combine(BaseInstallDir, "extension"); }
-        }
-
-        public static string EdgeProfileDir
-        {
-            get { return Path.Combine(BaseInstallDir, "edge-profile"); }
-        }
-
-        public static string DesktopShortcutPath
-        {
-            get
-            {
-                return Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                    AppName + ".lnk"
-                );
-            }
-        }
-
-        public static string StartMenuShortcutPath
-        {
-            get
-            {
-                return Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.Programs),
-                    AppName + ".lnk"
-                );
-            }
         }
 
         [DllImport("user32.dll")]
@@ -241,17 +213,6 @@ namespace CourseraCASetup
             return null;
         }
 
-        public static string FindEdge()
-        {
-            string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            return FindBrowser(new string[]
-            {
-                @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                @"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-                Path.Combine(local, @"Microsoft\Edge\Application\msedge.exe")
-            });
-        }
-
         public static string FindChrome()
         {
             string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -273,30 +234,6 @@ namespace CourseraCASetup
                 Path.Combine(local, @"BraveSoftware\Brave-Browser\Application\brave.exe")
             });
         }
-
-        public static void CreateShortcut(string linkPath, string targetPath, string arguments, string description)
-        {
-            Type shellType = Type.GetTypeFromProgID("WScript.Shell");
-            if (shellType == null)
-            {
-                throw new InvalidOperationException("Windows Script Host is unavailable.");
-            }
-            object shell = Activator.CreateInstance(shellType);
-            object shortcut = shellType.InvokeMember(
-                "CreateShortcut",
-                BindingFlags.InvokeMethod,
-                null,
-                shell,
-                new object[] { linkPath }
-            );
-            Type scType = shortcut.GetType();
-            scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, shortcut, new object[] { targetPath });
-            scType.InvokeMember("Arguments", BindingFlags.SetProperty, null, shortcut, new object[] { arguments });
-            scType.InvokeMember("Description", BindingFlags.SetProperty, null, shortcut, new object[] { description });
-            scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, shortcut, new object[] { BaseInstallDir });
-            scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, shortcut, new object[] { Application.ExecutablePath + ",0" });
-            scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, shortcut, null);
-        }
     }
 
     public class SetupForm : Form
@@ -309,7 +246,6 @@ namespace CourseraCASetup
         private readonly Color TextMuted = Color.FromArgb(148, 163, 184);
         private readonly Color BorderColor = Color.FromArgb(40, 55, 92);
 
-        private readonly string edgePath;
         private readonly string chromePath;
         private readonly string bravePath;
 
@@ -317,7 +253,6 @@ namespace CourseraCASetup
 
         public SetupForm()
         {
-            edgePath = Program.FindEdge();
             chromePath = Program.FindChrome();
             bravePath = Program.FindBrave();
 
@@ -382,50 +317,50 @@ namespace CourseraCASetup
             detectTitle.Size = new Size(480, 16);
             detectPanel.Controls.Add(detectTitle);
 
-            string edgeLabel = edgePath != null ? "Edge: Ready" : "Edge: Not found";
-            string chromeLabel = chromePath != null ? "Chrome: Ready" : "Chrome: Not found";
-            string braveLabel = bravePath != null ? "Brave: Ready" : "Brave: Not found";
+            string chromeLabel = chromePath != null ? "Google Chrome: Ready" : "Google Chrome: Not found";
+            string braveLabel = bravePath != null ? "Brave Browser: Ready" : "Brave Browser: Not found";
 
             Label detectText = new Label();
-            detectText.Text = edgeLabel + "    |    " + chromeLabel + "    |    " + braveLabel;
+            detectText.Text = chromeLabel + "        |        " + braveLabel;
             detectText.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
             detectText.ForeColor = TextLight;
             detectText.Location = new Point(12, 28);
             detectText.Size = new Size(488, 22);
             detectPanel.Controls.Add(detectText);
 
-            // Primary button: Instant 1-Click Edge Install & Launch
-            Button edgeBtn = MakeButton(
-                "1-Click Install & Launch in Edge  (Instant - Zero Manual Steps!)",
+            // Primary button: Google Chrome setup
+            Button chromeBtn = MakeButton(
+                "Install in Google Chrome  (Extract + Copy Path + Open Extensions)",
                 new Point(24, 176),
                 new Size(512, 48),
                 AccentGreen,
                 Color.FromArgb(6, 28, 20),
                 true
             );
-            edgeBtn.Enabled = edgePath != null;
-            edgeBtn.Click += OnInstallEdgeClick;
-            Controls.Add(edgeBtn);
+            chromeBtn.Enabled = chromePath != null;
+            chromeBtn.Click += OnSetupChromeClick;
+            Controls.Add(chromeBtn);
 
-            Label edgeNote = new Label();
-            edgeNote.Text = "Extracts to AppData, creates Desktop & Start Menu shortcuts, and opens Coursera ready to use.";
-            edgeNote.Font = new Font("Segoe UI", 8.5f, FontStyle.Regular);
-            edgeNote.ForeColor = TextMuted;
-            edgeNote.Location = new Point(26, 228);
-            edgeNote.Size = new Size(510, 18);
-            Controls.Add(edgeNote);
+            Label chromeNote = new Label();
+            chromeNote.Text = "Extracts to AppData, copies the path to clipboard, and opens chrome://extensions for a 3-second load.";
+            chromeNote.Font = new Font("Segoe UI", 8.5f, FontStyle.Regular);
+            chromeNote.ForeColor = TextMuted;
+            chromeNote.Location = new Point(26, 228);
+            chromeNote.Size = new Size(510, 18);
+            Controls.Add(chromeNote);
 
-            // Secondary button: Guided Chrome / Brave / Main Edge setup
-            Button chromeBtn = MakeButton(
-                "Setup in Chrome / Brave / Main Edge  (Guided 3-Second Load)",
+            // Secondary button: Brave Browser setup
+            Button braveBtn = MakeButton(
+                "Install in Brave Browser  (Extract + Copy Path + Open Extensions)",
                 new Point(24, 256),
                 new Size(512, 42),
                 AccentCyan,
                 Color.FromArgb(8, 26, 36),
                 true
             );
-            chromeBtn.Click += OnSetupChromeGuidedClick;
-            Controls.Add(chromeBtn);
+            braveBtn.Enabled = bravePath != null;
+            braveBtn.Click += OnSetupBraveClick;
+            Controls.Add(braveBtn);
 
             // Utility buttons row
             Button openFolderBtn = MakeButton(
@@ -491,7 +426,7 @@ namespace CourseraCASetup
             statusBox.ForeColor = Color.FromArgb(203, 213, 225);
             statusBox.BorderStyle = BorderStyle.FixedSingle;
             statusBox.Font = new Font("Consolas", 8.8f, FontStyle.Regular);
-            statusBox.Text = "Ready.\r\nInstall path: " + Program.ExtensionDir + "\r\nChoose Edge (instant 1-click) or Chrome/Brave (guided 3-second load).";
+            statusBox.Text = "Ready.\r\nInstall path: " + Program.ExtensionDir + "\r\nClick Google Chrome or Brave Browser to extract & launch the guided 3-second setup.";
             Controls.Add(statusBox);
 
             Label footer = new Label();
@@ -529,86 +464,28 @@ namespace CourseraCASetup
             Program.ExtractEmbeddedExtension(Program.ExtensionDir);
         }
 
-        private void OnInstallEdgeClick(object sender, EventArgs e)
+        private void SetupGuidedBrowser(string browserName, string browserExe, string extUrl)
         {
-            if (edgePath == null)
+            if (browserExe == null)
             {
-                Log("Microsoft Edge was not found on this PC.");
+                Log(browserName + " was not found on this PC. Click 'Open Folder' or 'Copy Path' to load manually.");
                 return;
             }
             try
             {
                 Cursor = Cursors.WaitCursor;
                 EnsureExtracted();
-                Directory.CreateDirectory(Program.EdgeProfileDir);
-
-                string args = string.Format(
-                    "--user-data-dir=\"{0}\" --load-extension=\"{1}\" --no-first-run \"{2}\"",
-                    Program.EdgeProfileDir,
-                    Program.ExtensionDir,
-                    Program.CourseraUrl
-                );
-
-                Program.CreateShortcut(
-                    Program.DesktopShortcutPath,
-                    edgePath,
-                    args,
-                    "Launch " + Program.AppName + " on Coursera"
-                );
-                Program.CreateShortcut(
-                    Program.StartMenuShortcutPath,
-                    edgePath,
-                    args,
-                    "Launch " + Program.AppName + " on Coursera"
-                );
+                Clipboard.SetText(Program.ExtensionDir);
 
                 ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = edgePath;
-                psi.Arguments = args;
+                psi.FileName = browserExe;
+                psi.Arguments = extUrl;
                 psi.UseShellExecute = true;
                 Process.Start(psi);
 
                 Log(
-                    "SUCCESS! Extension installed & launched in Microsoft Edge.\r\n" +
-                    "Desktop shortcut created: " + Program.DesktopShortcutPath + "\r\n" +
-                    "Tip: Video skipping works right away. For AI quiz solving, paste a free Gemini API key in extension Settings."
-                );
-            }
-            catch (Exception ex)
-            {
-                Log("Install failed: " + ex.Message);
-            }
-            finally
-            {
-                Cursor = Cursors.Default;
-            }
-        }
-
-        private void OnSetupChromeGuidedClick(object sender, EventArgs e)
-        {
-            try
-            {
-                Cursor = Cursors.WaitCursor;
-                EnsureExtracted();
-                Clipboard.SetText(Program.ExtensionDir);
-
-                string browserExe = chromePath ?? bravePath ?? edgePath;
-                string extUrl = chromePath != null
-                    ? "chrome://extensions"
-                    : (bravePath != null ? "brave://extensions" : "edge://extensions");
-
-                if (browserExe != null)
-                {
-                    ProcessStartInfo psi = new ProcessStartInfo();
-                    psi.FileName = browserExe;
-                    psi.Arguments = extUrl;
-                    psi.UseShellExecute = true;
-                    Process.Start(psi);
-                }
-
-                Log(
                     "PATH COPIED TO CLIPBOARD!\r\n" +
-                    "Now finish in 3 seconds inside your browser:\r\n" +
+                    "Now finish in 3 seconds inside " + browserName + ":\r\n" +
                     "  1) Turn ON 'Developer mode' (top-right toggle)\r\n" +
                     "  2) Click 'Load unpacked'\r\n" +
                     "  3) Press Ctrl+V in the folder box and hit Enter!\r\n" +
@@ -623,6 +500,16 @@ namespace CourseraCASetup
             {
                 Cursor = Cursors.Default;
             }
+        }
+
+        private void OnSetupChromeClick(object sender, EventArgs e)
+        {
+            SetupGuidedBrowser("Google Chrome", chromePath, "chrome://extensions");
+        }
+
+        private void OnSetupBraveClick(object sender, EventArgs e)
+        {
+            SetupGuidedBrowser("Brave Browser", bravePath, "brave://extensions");
         }
 
         private void OnOpenFolderClick(object sender, EventArgs e)
@@ -675,7 +562,7 @@ namespace CourseraCASetup
         private void OnUninstallClick(object sender, EventArgs e)
         {
             DialogResult confirm = MessageBox.Show(
-                "Remove " + Program.AppName + " files and Desktop/Start Menu shortcuts?\n\nFolder: " + Program.BaseInstallDir,
+                "Remove " + Program.AppName + " files?\n\nFolder: " + Program.BaseInstallDir,
                 "Uninstall " + Program.AppName,
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question
@@ -686,23 +573,15 @@ namespace CourseraCASetup
             }
             try
             {
-                if (File.Exists(Program.DesktopShortcutPath))
-                {
-                    File.Delete(Program.DesktopShortcutPath);
-                }
-                if (File.Exists(Program.StartMenuShortcutPath))
-                {
-                    File.Delete(Program.StartMenuShortcutPath);
-                }
                 if (Directory.Exists(Program.BaseInstallDir))
                 {
                     Directory.Delete(Program.BaseInstallDir, true);
                 }
-                Log("Uninstalled cleanly. All local files and shortcuts were removed.");
+                Log("Uninstalled cleanly. All local files were removed.");
             }
             catch (Exception ex)
             {
-                Log("Uninstall partially failed (close Edge if open): " + ex.Message);
+                Log("Uninstall partially failed (close browser if open): " + ex.Message);
             }
         }
     }

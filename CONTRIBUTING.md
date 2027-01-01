@@ -13,7 +13,7 @@ Thank you for contributing! We welcome bug fixes, documentation improvements, te
    ```bash
    npm install
    ```
-3. Load `coursera-quiz-extension/` directly into Chrome or Edge via `chrome://extensions` (`Developer mode` -> `Load unpacked`).
+3. Load `coursera-quiz-extension/` directly into Google Chrome or Brave via `chrome://extensions` (`Developer mode` -> `Load unpacked`).
 
 ## Checks Required Before Opening a PR
 

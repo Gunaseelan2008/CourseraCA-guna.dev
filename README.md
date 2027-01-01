@@ -59,19 +59,20 @@ No ZIP extracting or folder hunting needed!
 
 1. Download **`CourseraCA-guna.dev-Setup.exe`** from the latest **GitHub Actions CI artifact / Releases** page *(or build it locally in 2 seconds with `powershell -ExecutionPolicy Bypass -File installer/build-installer.ps1`)*.
 2. Double-click **`CourseraCA-guna.dev-Setup.exe`**.
-3. Pick your browser mode:
-   - **Microsoft Edge (Instant 1-Click):** Extracts cleanly to `%LOCALAPPDATA%\CourseraCA-guna.dev\extension`, creates Desktop & Start Menu shortcuts, and launches Coursera with the extension **already loaded — zero manual steps**.
-   - **Google Chrome / Brave / Main Edge (Guided 3-Second Load):** Extracts permanently, copies the path to your clipboard, and opens `chrome://extensions` (`Developer mode` ON -> `Load unpacked` -> press `Ctrl+V` + `Enter`).
+3. Click your browser button (**Google Chrome** or **Brave Browser**):
+   - Extracts the extension permanently to `%LOCALAPPDATA%\CourseraCA-guna.dev\extension`.
+   - Copies the folder path to your clipboard automatically.
+   - Opens `chrome://extensions` (or `brave://extensions`) — just toggle **Developer mode** ON -> **Load unpacked** -> press `Ctrl+V` + `Enter`.
 
-> *Why can't Chrome launch unpacked extensions directly via shortcut?* Google Chrome 137+ removed `--load-extension` from branded stable builds for security, while Microsoft Edge still supports it on a dedicated profile. See [`installer/README.md`](installer/README.md) for technical details.
+> *Why not silent auto-load?* Google Chrome 137+ removed `--load-extension` from branded stable builds for security. See [`installer/README.md`](installer/README.md) for technical details.
 
-### Option 2: Load Source Directly (Chrome / Edge / Brave / Linux / macOS)
+### Option 2: Load Source Directly (Chrome / Brave / Linux / macOS)
 
 1. Clone this repository:
    ```bash
    git clone https://github.com/Gunaseelan2008/CourseraCA-guna.dev.git
    ```
-2. Open `chrome://extensions` (or `edge://extensions` / `brave://extensions`).
+2. Open `chrome://extensions` (or `brave://extensions`).
 3. Turn **ON** **Developer mode** (top-right).
 4. Click **Load unpacked** and select the **`coursera-quiz-extension`** folder.
 5. *(Optional for Quiz Solving)* Open **Settings** -> click **Get Free API Key** ([Google AI Studio](https://aistudio.google.com/api-keys)) -> paste your key -> **Test & Save Key**. *(Course video/reading skipping works even without an API key!)*

@@ -1,12 +1,12 @@
 # CourseraCA-guna.dev (v2.1.0)
 
-Manifest V3 Chrome/Edge extension package for **CourseraCA-guna.dev** by **Gunaseelan B** (`< guna.dev />`).
+Manifest V3 Chrome / Brave extension package for **CourseraCA-guna.dev** by **Gunaseelan B** (`< guna.dev />`).
 
 See the root [`README.md`](../README.md) and [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) for full setup, Windows 1-click installer, Android Mises/Kiwi Browser instructions, and architecture diagrams.
 
 ## Quick Setup (Unpacked Source Load)
 
-1. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
+1. Open `chrome://extensions` (or `brave://extensions`) and enable **Developer mode**.
 2. Click **Load unpacked** and select this `coursera-quiz-extension` directory.
 3. Open **Settings** -> click **Get Free API Key** ([Google AI Studio](https://aistudio.google.com/api-keys)) -> paste your key -> **Test & Save Key**. *(Skip Entire Course works immediately even without a Gemini key.)*
 

@@ -6,8 +6,7 @@ All notable changes to **CourseraCA-guna.dev** are documented in this file. The 
 
 ### Added
 - **Native Windows One-Click Installer (`installer/`):** Zero-dependency C# WinForms executable compiled with Windows' built-in .NET Framework 4.x `csc.exe`, featuring:
-  - Instant 1-click install & launch in Microsoft Edge (dedicated profile + Desktop & Start Menu shortcuts).
-  - Guided 3-second setup for Google Chrome, Brave, and main Edge (auto-extract, clipboard copy, opens extensions page).
+  - Guided 3-second setup for Google Chrome and Brave Browser (auto-extract, clipboard copy, opens extensions page).
   - Clean Uninstall, Open Folder, Copy Path, and CLI flags (`--self-test`, `--extract-to`).
 - **Android Packaging:** `build-installer.ps1` now emits `CourseraCA-guna.dev-Android-Mises.zip` for Mises/Kiwi Browser users on Android.
 - **Modular Core Libraries:** Extracted pure helpers into `src/lib/gemini-core.js` and `src/lib/coursera-utils.js`.

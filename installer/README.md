@@ -10,14 +10,16 @@ The compiled executable (`CourseraCA-guna.dev-Setup.exe`) embeds the clean Manif
 %LOCALAPPDATA%\CourseraCA-guna.dev\extension
 ```
 
-### Browser Modes
+### Supported Browsers
 
-1. **1-Click Install & Launch in Microsoft Edge (Instant):**
-   - Edge supports `--load-extension` on a dedicated browser profile (`%LOCALAPPDATA%\CourseraCA-guna.dev\edge-profile`).
-   - Creates Desktop & Start Menu shortcuts and launches Coursera immediately with the extension pre-loaded.
-2. **Setup in Chrome / Brave / Main Edge (Guided 3-Second Load):**
-   - Chrome 137+ removed `--load-extension` in branded stable builds for security.
-   - The installer extracts the extension permanently, **copies the path to your clipboard**, opens `chrome://extensions` (or `brave://extensions` / `edge://extensions`), and displays a 3-step guide (`Developer mode ON` -> `Load unpacked` -> `Ctrl+V` + `Enter`).
+1. **Google Chrome (Guided 3-Second Load):**
+   - Extracts the extension permanently, **copies the path to your clipboard**, opens `chrome://extensions`, and displays a 3-step guide (`Developer mode` ON -> `Load unpacked` -> `Ctrl+V` + `Enter`).
+2. **Brave Browser (Guided 3-Second Load):**
+   - Same automated flow targeting `brave://extensions`.
+
+### Why Guided 3-Second Load?
+
+Google Chrome 137+ removed `--load-extension` in branded stable builds for security, so external executables cannot silently force-install unpacked extensions into your main Chrome profile. Extracting permanently and copying the path automates everything except the single browser confirmation dialog.
 
 ### Android Support (Mises / Kiwi Browser)
 

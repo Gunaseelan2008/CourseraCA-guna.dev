@@ -6,7 +6,7 @@ This document describes the system architecture, module boundaries, multimodal q
 
 ```mermaid
 flowchart TD
-    User["User (Chrome / Edge / Brave / Mises)"] --> Popup["Toolbar Popup (src/popup.html + popup.js)"]
+    User["User (Chrome / Brave / Mises)"] --> Popup["Toolbar Popup (src/popup.html + popup.js)"]
     User --> Settings["Settings Page (src/settings.html + settings.js)"]
     User --> Panel["Shadow DOM Floating Panel (src/content.js)"]
 
@@ -37,7 +37,7 @@ flowchart TD
 | `src/content.js` | Coursera content script | DOM/iframe question extraction, `<canvas>` & figure capture, Honor Code / Monaco editor exclusion, cache + negative-feedback engine, course video/reading completion, and isolated Shadow DOM UI. |
 | `src/popup.html` / `popup.js` | Extension action popup | Quick-action dashboard, pop-out window support, live token/cache telemetry, and direct settings link. |
 | `src/settings.html` / `settings.js` | Extension options page | BYOK Gemini API key configuration, live key test, model selector, and automation toggles. |
-| `installer/CourseraCASetup.cs` | Windows (.NET 4.x `csc.exe`) | Native standalone setup UI embedding the clean MV3 zip for instant Edge install and guided Chrome/Brave load. |
+| `installer/CourseraCASetup.cs` | Windows (.NET 4.x `csc.exe`) | Native standalone setup UI embedding the clean MV3 zip for guided Chrome and Brave installation. |
 
 ## 3. Multimodal Quiz Solving & Adaptive Feedback Flow
 
