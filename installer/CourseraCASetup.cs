@@ -6,6 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Forms;
 
 namespace CourseraCASetup
@@ -238,6 +239,23 @@ namespace CourseraCASetup
 
     public class SetupForm : Form
     {
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool BringWindowToTop(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        private const int SW_RESTORE = 9;
+
         private readonly Color BgColor = Color.FromArgb(11, 16, 32);
         private readonly Color CardColor = Color.FromArgb(19, 27, 49);
         private readonly Color AccentCyan = Color.FromArgb(34, 211, 238);
@@ -464,7 +482,89 @@ namespace CourseraCASetup
             Program.ExtractEmbeddedExtension(Program.ExtensionDir);
         }
 
-        private void SetupGuidedBrowser(string browserName, string browserExe, string extUrl)
+        private static IntPtr FindBrowserWindow(string processName)
+        {
+            Process[] procs = Process.GetProcessesByName(processName);
+            for (int i = 0; i < procs.Length; i++)
+            {
+                try
+                {
+                    if (procs[i].MainWindowHandle != IntPtr.Zero)
+                    {
+                        return procs[i].MainWindowHandle;
+                    }
+                }
+                catch
+                {
+                }
+            }
+            return IntPtr.Zero;
+        }
+
+        private bool OpenBrowserExtensionsPage(string processName, string browserExe, string extUrl)
+        {
+            IntPtr hwnd = FindBrowserWindow(processName);
+            if (hwnd == IntPtr.Zero)
+            {
+                ProcessStartInfo psi = new ProcessStartInfo();
+                psi.FileName = browserExe;
+                psi.UseShellExecute = false;
+                Process proc = Process.Start(psi);
+                if (proc != null)
+                {
+                    try
+                    {
+                        proc.WaitForInputIdle(3000);
+                    }
+                    catch
+                    {
+                    }
+                }
+
+                for (int i = 0; i < 40; i++)
+                {
+                    Thread.Sleep(150);
+                    hwnd = FindBrowserWindow(processName);
+                    if (hwnd != IntPtr.Zero)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (hwnd == IntPtr.Zero)
+            {
+                return false;
+            }
+
+            if (IsIconic(hwnd))
+            {
+                ShowWindow(hwnd, SW_RESTORE);
+            }
+            SetForegroundWindow(hwnd);
+            BringWindowToTop(hwnd);
+            Thread.Sleep(300);
+
+            if (GetForegroundWindow() != hwnd)
+            {
+                SetForegroundWindow(hwnd);
+                Thread.Sleep(250);
+            }
+
+            if (GetForegroundWindow() != hwnd)
+            {
+                return false;
+            }
+
+            SendKeys.SendWait("^t");
+            Thread.Sleep(300);
+            SendKeys.SendWait(extUrl);
+            Thread.Sleep(100);
+            SendKeys.SendWait("{ENTER}");
+            return true;
+        }
+
+        private void SetupGuidedBrowser(string browserName, string processName, string browserExe, string extUrl)
         {
             if (browserExe == null)
             {
@@ -475,22 +575,31 @@ namespace CourseraCASetup
             {
                 Cursor = Cursors.WaitCursor;
                 EnsureExtracted();
+                bool opened = OpenBrowserExtensionsPage(processName, browserExe, extUrl);
                 Clipboard.SetText(Program.ExtensionDir);
 
-                ProcessStartInfo psi = new ProcessStartInfo();
-                psi.FileName = browserExe;
-                psi.Arguments = extUrl;
-                psi.UseShellExecute = true;
-                Process.Start(psi);
-
-                Log(
-                    "PATH COPIED TO CLIPBOARD!\r\n" +
-                    "Now finish in 3 seconds inside " + browserName + ":\r\n" +
-                    "  1) Turn ON 'Developer mode' (top-right toggle)\r\n" +
-                    "  2) Click 'Load unpacked'\r\n" +
-                    "  3) Press Ctrl+V in the folder box and hit Enter!\r\n" +
-                    "Folder: " + Program.ExtensionDir
-                );
+                if (opened)
+                {
+                    Log(
+                        "PATH COPIED & EXTENSIONS PAGE OPENED!\r\n" +
+                        "Now finish in 3 seconds inside " + browserName + ":\r\n" +
+                        "  1) Turn ON 'Developer mode' (top-right toggle)\r\n" +
+                        "  2) Click 'Load unpacked'\r\n" +
+                        "  3) Press Ctrl+V in the folder box and hit Enter!\r\n" +
+                        "Folder: " + Program.ExtensionDir
+                    );
+                }
+                else
+                {
+                    Log(
+                        "PATH COPIED TO CLIPBOARD!\r\n" +
+                        "Could not focus " + browserName + " automatically. Please:\r\n" +
+                        "  1) Open a new tab and go to: " + extUrl + "\r\n" +
+                        "  2) Turn ON 'Developer mode' -> click 'Load unpacked'\r\n" +
+                        "  3) Press Ctrl+V and hit Enter!\r\n" +
+                        "Folder: " + Program.ExtensionDir
+                    );
+                }
             }
             catch (Exception ex)
             {
@@ -504,12 +613,12 @@ namespace CourseraCASetup
 
         private void OnSetupChromeClick(object sender, EventArgs e)
         {
-            SetupGuidedBrowser("Google Chrome", chromePath, "chrome://extensions");
+            SetupGuidedBrowser("Google Chrome", "chrome", chromePath, "chrome://extensions");
         }
 
         private void OnSetupBraveClick(object sender, EventArgs e)
         {
-            SetupGuidedBrowser("Brave Browser", bravePath, "brave://extensions");
+            SetupGuidedBrowser("Brave Browser", "brave", bravePath, "brave://extensions");
         }
 
         private void OnOpenFolderClick(object sender, EventArgs e)
