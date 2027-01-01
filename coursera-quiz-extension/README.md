@@ -1,27 +1,28 @@
-# CourseraCA-guna.dev (v2.0.0)
+# CourseraCA-guna.dev (v2.1.0)
 
-A Manifest V3 Chrome/Edge extension for Coursera quizzes and video lectures by **Gunaseelan B** (`< guna.dev />`) with **Direct Access (No Login Required)**, **Low-Token Gemini Multimodal Quiz Solver**, **Course Video & Reading Skip (`Alt+S`)**, and a **Compact Draggable `Assistant` Floating On-Page Panel**.
+Manifest V3 Chrome/Edge extension package for **CourseraCA-guna.dev** by **Gunaseelan B** (`< guna.dev />`).
 
-## Setup (Unpacked Source Load)
+See the root [`README.md`](../README.md) and [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) for full setup, Windows 1-click installer, Android Mises/Kiwi Browser instructions, and architecture diagrams.
+
+## Quick Setup (Unpacked Source Load)
 
 1. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
 2. Click **Load unpacked** and select this `coursera-quiz-extension` directory.
-3. Open **Settings** -> click **Get Free API Key** ([Google AI Studio](https://aistudio.google.com/api-keys)) -> paste your key -> click **Test & Save Key**. *(Skip Entire Course works immediately even before setting a Gemini key.)*
+3. Open **Settings** -> click **Get Free API Key** ([Google AI Studio](https://aistudio.google.com/api-keys)) -> paste your key -> **Test & Save Key**. *(Skip Entire Course works immediately even without a Gemini key.)*
 
-## Building Sealed Bundle (`dist/`)
-
-To generate an obfuscated, SHA-256 sealed distribution folder:
+## Scripts
 
 ```bash
-npm install
-npm run build
+npm run lint          # Syntax, JSON, secret scan & README Markdown checks
+npm test              # Unit & manifest tests (node --test)
+npm run check         # Run lint + test
+npm run build         # Clean dist/ build + checksums.sha256.json
+npm run build:sealed  # Optional hardened SHA-256 tamper-sealed build
 ```
-
-Then load the generated `dist/` folder via `chrome://extensions/` → **Load unpacked**.
 
 ## Shortcuts
 
 - `Alt + Q` (`Ctrl + Shift + Q`): Solve quiz (local cache & past feedback first)
 - `Shift + Alt + Q`: Force fresh Gemini solve
-- `Alt + S` (`Ctrl + Shift + S`): Skip entire course videos & readings (shows progress bar and reloads once when complete)
+- `Alt + S` (`Ctrl + Shift + S`): Skip entire course videos & readings
 - `Alt + W` (`Cmd + B` on Mac): Open toolbar popup

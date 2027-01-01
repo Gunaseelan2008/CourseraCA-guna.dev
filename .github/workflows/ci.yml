@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-test-build:
+    name: Lint, Test & Build Extension
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: coursera-quiz-extension
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: coursera-quiz-extension/package-lock.json
+
+      - name: Install dev dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run static linter & secret scan
+        run: npm run lint
+
+      - name: Run unit & manifest tests
+        run: npm test
+
+      - name: Build clean distribution
+        run: npm run build
+
+      - name: Build sealed distribution
+        run: npm run build:sealed
+
+  build-windows-installer:
+    name: Build Windows 1-Click Installer (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile installer & package Android zip
+        shell: pwsh
+        run: ./installer/build-installer.ps1
+
+      - name: Run installer self-test
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath "release/CourseraCA-guna.dev-Setup.exe" -ArgumentList "--self-test" -Wait -PassThru -NoNewWindow
+          if ($proc.ExitCode -ne 0) {
+            throw "Installer self-test failed with exit code $($proc.ExitCode)"
+          }
+
+      - name: Upload Windows Setup & Android Zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: courseraca-installers
+          path: |
+            release/CourseraCA-guna.dev-Setup.exe
+            release/CourseraCA-guna.dev-Android-Mises.zip

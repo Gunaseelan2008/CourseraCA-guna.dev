@@ -1,24 +1,21 @@
 /**
- * Builds a hardened, tamper-sealed, obfuscated Manifest V3 extension package into ./dist/.
- * Protections baked into ./dist/:
- *  1. Strips readable HTML UI & developer branding from popup.html / settings.html shells
- *     (hydrated dynamically at runtime from inside obfuscated JS after integrity verification).
- *  2. Minifies CSS and manifest.json while stripping comments.
- *  3. Embeds cross-file SHA-256 integrity seals (Level-1 assets -> Level-2 scripts -> Level-3 background SW)
- *     so editing manifest.json, logo/icons, HTML, CSS, or any JS locks execution.
- *  4. Applies heavy MV3-safe JS obfuscation (selfDefending, controlFlowFlattening,
- *     deadCodeInjection, numbersToExpressions, 100% RC4 string encryption, disableConsoleOutput).
+ * Builds the Manifest V3 extension package into ./dist/.
+ *
+ * Modes:
+ *   npm run build          -> Clean, transparent, review-friendly build + checksums.sha256.json
+ *   npm run build:sealed   -> Hardened, tamper-sealed, obfuscated bundle (--sealed)
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import JavaScriptObfuscator from 'javascript-obfuscator';
 
+const isSealed = process.argv.includes('--sealed');
 const rootDir = process.cwd();
 const distDir = path.join(rootDir, 'dist');
 
 fs.rmSync(distDir, { recursive: true, force: true });
 fs.mkdirSync(path.join(distDir, 'assets'), { recursive: true });
+fs.mkdirSync(path.join(distDir, 'src', 'lib'), { recursive: true });
 fs.mkdirSync(path.join(distDir, 'src', 'ui'), { recursive: true });
 
 function sha256File(filePath) {
@@ -32,6 +29,71 @@ function minifyCss(css) {
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
+
+function listFilesRecursive(dir, prefix = '') {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const full = path.join(dir, entry.name);
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      out.push(...listFilesRecursive(full, rel));
+    } else if (entry.isFile()) {
+      out.push(rel);
+    }
+  }
+  return out;
+}
+
+const manifestObj = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
+if (manifestObj.name !== 'CourseraCA-guna.dev') {
+  throw new Error(`Unexpected manifest name: ${manifestObj.name}`);
+}
+
+for (const entry of fs.readdirSync(path.join(rootDir, 'assets'))) {
+  fs.copyFileSync(path.join(rootDir, 'assets', entry), path.join(distDir, 'assets', entry));
+}
+
+for (const cssFile of fs.readdirSync(path.join(rootDir, 'src', 'ui'))) {
+  if (!cssFile.endsWith('.css')) continue;
+  const rawCss = fs.readFileSync(path.join(rootDir, 'src', 'ui', cssFile), 'utf8');
+  fs.writeFileSync(path.join(distDir, 'src', 'ui', cssFile), minifyCss(rawCss), 'utf8');
+}
+
+const libFiles = fs
+  .readdirSync(path.join(rootDir, 'src', 'lib'))
+  .filter((f) => f.endsWith('.js'))
+  .sort();
+
+if (!isSealed) {
+  // Clean transparent production build (default)
+  fs.writeFileSync(path.join(distDir, 'manifest.json'), JSON.stringify(manifestObj, null, 2), 'utf8');
+  fs.copyFileSync(path.join(rootDir, 'src', 'popup.html'), path.join(distDir, 'src', 'popup.html'));
+  fs.copyFileSync(path.join(rootDir, 'src', 'settings.html'), path.join(distDir, 'src', 'settings.html'));
+  for (const jsFile of ['background.js', 'content.js', 'popup.js', 'settings.js']) {
+    fs.copyFileSync(path.join(rootDir, 'src', jsFile), path.join(distDir, 'src', jsFile));
+  }
+  for (const libFile of libFiles) {
+    fs.copyFileSync(path.join(rootDir, 'src', 'lib', libFile), path.join(distDir, 'src', 'lib', libFile));
+  }
+
+  const allFiles = listFilesRecursive(distDir);
+  const checksums = {};
+  for (const rel of allFiles) {
+    checksums[rel] = sha256File(path.join(distDir, rel));
+  }
+  fs.writeFileSync(
+    path.join(distDir, 'checksums.sha256.json'),
+    JSON.stringify({ name: manifestObj.name, version: manifestObj.version, files: checksums }, null, 2),
+    'utf8'
+  );
+  console.log(`Clean MV3 build (${allFiles.length} files + checksums.sha256.json) ready at:`, distDir);
+  process.exit(0);
+}
+
+// ---------------------------------------------------------------------------
+// Hardened & Tamper-Sealed Build (--sealed)
+// ---------------------------------------------------------------------------
+const { default: JavaScriptObfuscator } = await import('javascript-obfuscator');
 
 function extractHtmlParts(htmlText, scriptTagName) {
   const titleMatch = htmlText.match(/<title>([\s\S]*?)<\/title>/i);
@@ -55,7 +117,7 @@ function makeShellHtml(cssRel, jsFile) {
   return `<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title></title><link rel="stylesheet" href="${cssRel}"/></head><body><script src="${jsFile}"></script></body></html>`;
 }
 
-function obfuscateCode(code, filename) {
+function obfuscateCode(code) {
   return JavaScriptObfuscator.obfuscate(code, {
     compact: true,
     controlFlowFlattening: true,
@@ -80,30 +142,13 @@ function obfuscateCode(code, filename) {
     stringArrayThreshold: 1,
     stringArrayWrappersCount: 2,
     stringArrayWrappersChainedCalls: true,
-    target: filename === 'background.js' ? 'browser-no-eval' : 'browser-no-eval',
+    target: 'browser-no-eval',
     transformObjectKeys: true,
     unicodeEscapeSequence: false,
   }).getObfuscatedCode();
 }
 
-// ---------------------------------------------------------------------------
-// Level 1: Manifest, Assets, Minified CSS, and Stripped HTML Shells
-// ---------------------------------------------------------------------------
-const manifestObj = JSON.parse(fs.readFileSync(path.join(rootDir, 'manifest.json'), 'utf8'));
-if (manifestObj.name !== 'CourseraCA-guna.dev') {
-  throw new Error(`Unexpected manifest name: ${manifestObj.name}`);
-}
 fs.writeFileSync(path.join(distDir, 'manifest.json'), JSON.stringify(manifestObj), 'utf8');
-
-for (const entry of fs.readdirSync(path.join(rootDir, 'assets'))) {
-  fs.copyFileSync(path.join(rootDir, 'assets', entry), path.join(distDir, 'assets', entry));
-}
-
-for (const cssFile of fs.readdirSync(path.join(rootDir, 'src', 'ui'))) {
-  if (!cssFile.endsWith('.css')) continue;
-  const rawCss = fs.readFileSync(path.join(rootDir, 'src', 'ui', cssFile), 'utf8');
-  fs.writeFileSync(path.join(distDir, 'src', 'ui', cssFile), minifyCss(rawCss), 'utf8');
-}
 
 const popupParts = extractHtmlParts(fs.readFileSync(path.join(rootDir, 'src', 'popup.html'), 'utf8'), 'popup.js');
 const settingsParts = extractHtmlParts(
@@ -132,9 +177,6 @@ for (const rel of level1Files) {
   level1Seal[rel] = sha256File(path.join(distDir, rel));
 }
 
-// ---------------------------------------------------------------------------
-// Helpers injected into sealed scripts
-// ---------------------------------------------------------------------------
 function makePageGuardBlock(pageParts, originalCode) {
   const b64Html = Buffer.from(pageParts.bodyHtml, 'utf8').toString('base64');
   const titleJson = JSON.stringify(pageParts.title);
@@ -292,9 +334,12 @@ ${originalCode}
 `;
 }
 
-// ---------------------------------------------------------------------------
-// Level 2: Non-worker JS modules
-// ---------------------------------------------------------------------------
+// Level 2: Core library modules + non-worker scripts
+for (const libFile of libFiles) {
+  const rawLib = fs.readFileSync(path.join(rootDir, 'src', 'lib', libFile), 'utf8');
+  fs.writeFileSync(path.join(distDir, 'src', 'lib', libFile), obfuscateCode(rawLib), 'utf8');
+}
+
 const level2Specs = [
   { name: 'content.js', wrap: makeContentGuardBlock },
   { name: 'popup.js', wrap: (code) => makePageGuardBlock(popupParts, code) },
@@ -303,16 +348,13 @@ const level2Specs = [
 
 for (const spec of level2Specs) {
   const raw = fs.readFileSync(path.join(rootDir, 'src', spec.name), 'utf8');
-  const wrapped = spec.wrap(raw);
-  const obf = obfuscateCode(wrapped, spec.name);
-  fs.writeFileSync(path.join(distDir, 'src', spec.name), obf, 'utf8');
+  fs.writeFileSync(path.join(distDir, 'src', spec.name), obfuscateCode(spec.wrap(raw)), 'utf8');
 }
 
-// ---------------------------------------------------------------------------
-// Level 3: Compute Full Seal of Level 1 + Level 2 -> Bake into background.js
-// ---------------------------------------------------------------------------
+// Level 3: Full SHA-256 seal baked into background.js
 const sealedFiles = [
   ...level1Files,
+  ...libFiles.map((f) => `src/lib/${f}`),
   ...level2Specs.map((s) => `src/${s.name}`),
 ];
 const fullSeal = {};
@@ -381,7 +423,5 @@ async function __verifyFullPackageIntegrity() {
 ${rawBg}
 `;
 
-const obfBg = obfuscateCode(sealedBg, 'background.js');
-fs.writeFileSync(path.join(distDir, 'src', 'background.js'), obfBg, 'utf8');
-
+fs.writeFileSync(path.join(distDir, 'src', 'background.js'), obfuscateCode(sealedBg), 'utf8');
 console.log(`Hardened & sealed extension (${sealedFiles.length} files sealed) built at:`, distDir);

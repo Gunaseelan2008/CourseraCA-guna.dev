@@ -6,6 +6,8 @@ coursera-quiz-extension/dist/
 # Local private releases & backups
 release/
 *.zip
+*.exe
+installer/*.ico
 
 # Local raw / large MP4 recordings (>50 MB kept outside git commits)
 *.mp4

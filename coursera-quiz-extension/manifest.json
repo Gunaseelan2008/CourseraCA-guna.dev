@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "CourseraCA-guna.dev",
-  "version": "2.0.0",
-  "description": "CourseraCA-guna.dev — Open-source Coursera quiz & video skip assistant by Gunaseelan B with low-token Gemini solver.",
+  "version": "2.1.0",
+  "description": "CourseraCA-guna.dev - Open-source Coursera multimodal AI study & course productivity assistant by Gunaseelan B.",
   "permissions": [
     "storage",
     "activeTab",
@@ -29,7 +29,7 @@
   "content_scripts": [
     {
       "matches": ["*://*.coursera.org/*"],
-      "js": ["src/content.js"],
+      "js": ["src/lib/coursera-utils.js", "src/content.js"],
       "css": ["src/ui/content.css"],
       "run_at": "document_idle",
       "all_frames": true

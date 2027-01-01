@@ -15,17 +15,16 @@
 
   const IS_TOP_FRAME = window === window.top;
 
-  const DEFAULT_SETTINGS = {
-    geminiApiKey: '',
-    geminiModel: 'gemini-3.5-flash',
-    lowTokenMode: true,
-    skipAnsweredQuestions: false,
-    delayMs: 5000,
-    autoAttemptOnLoad: false,
-    useAttemptFeedback: true,
-    autoSubmitQuiz: false,
-    showFloatingPanel: true,
-  };
+  const {
+    DEFAULT_SETTINGS,
+    normalizeText,
+    questionKey,
+    cacheKeyForQuestion,
+    parseCourseraRouteFromPath,
+    isQuizMetadataNoise,
+    stripQuizNoise,
+    matchIndicesByText,
+  } = globalThis.__CourseraCAUtils;
 
   let isSolving = false;
   let isSkippingVideo = false;
@@ -50,19 +49,6 @@
     } finally {
       clearTimeout(timer);
     }
-  }
-
-  function normalizeText(str) {
-    return (str || '').replace(/\s+/g, ' ').trim();
-  }
-
-  function questionKey(text) {
-    return normalizeText(text).toLowerCase().slice(0, 300);
-  }
-
-  function cacheKeyForQuestion(q) {
-    const opts = (q.options || []).map((o) => normalizeText(o).toLowerCase()).join('||');
-    return `${q.type}::${questionKey(q.question)}::${opts.slice(0, 300)}`;
   }
 
   function showToast(message, isError = false, durationMs = 4500) {
@@ -97,30 +83,7 @@
   // ==================== Coursera Route & Manual Video Skip ====================
 
   function parseCourseraRoute() {
-    const lesson = location.pathname.match(/\/learn\/([^/]+)\/(lecture|supplement|quiz|programming|discussionprompt|dialogue|gradedquiz)\/([^/?#]+)/i);
-    if (lesson) {
-      return {
-        courseSlug: decodeURIComponent(lesson[1]),
-        itemType: lesson[2].toLowerCase(),
-        itemId: decodeURIComponent(lesson[3]),
-      };
-    }
-    const graded = location.pathname.match(/\/learn\/([^/]+)\/assignment-submission\/([^/?#]+)/i);
-    if (graded) {
-      return {
-        courseSlug: decodeURIComponent(graded[1]),
-        itemType: 'gradedquiz',
-        itemId: decodeURIComponent(graded[2]),
-      };
-    }
-    const anyLearn = location.pathname.match(/\/learn\/([^/?#]+)/i);
-    if (anyLearn) {
-      const slug = decodeURIComponent(anyLearn[1]);
-      if (!['my-learning', 'home', 'search', 'browse', 'programs', 'certificates', 'degrees'].includes(slug.toLowerCase())) {
-        return { courseSlug: slug, itemType: 'course', itemId: null };
-      }
-    }
-    return null;
+    return parseCourseraRouteFromPath(location.pathname);
   }
 
   function isVideoLecturePage() {
@@ -985,22 +948,6 @@
     return false;
   }
 
-  function isQuizMetadataNoise(text) {
-    if (!text) return true;
-    return /^(question\s*\d+(\s*of\s*\d+)?|\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?\s*points?|\d+(\.\d+)?\s*points?|multiple[\s-]*choice|single[\s-]*choice|checkboxes|short\s*answer|required|\*)$/i.test(
-      text.trim()
-    );
-  }
-
-  function stripQuizNoise(text) {
-    return String(text || '')
-      .replace(/^\d+\.\s+(?=[A-Za-z("'])/, '')
-      .replace(/(?:^|\n)\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+(?:\.\d+)?\s*)?points?\s*(?=\n|$)/gi, '\n')
-      .replace(/(?:^|\n)\s*Question\s+\d+\s*(?:\n|$)/gi, '\n')
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
-  }
-
   function extractStructuredText(node) {
     if (!node) return '';
     const monacoLines = node.querySelectorAll?.('.view-lines .view-line');
@@ -1774,17 +1721,6 @@
     if (submitBtn.disabled || submitBtn.getAttribute('aria-disabled') === 'true') return false;
     submitBtn.click();
     return true;
-  }
-
-  function matchIndicesByText(options, targetTexts) {
-    const targets = new Set((targetTexts || []).map((t) => normalizeText(t).toLowerCase()));
-    const indices = [];
-    options.forEach((opt, idx) => {
-      if (targets.has(normalizeText(opt).toLowerCase())) {
-        indices.push(idx);
-      }
-    });
-    return indices;
   }
 
   async function solveCurrentQuiz(triggerSource = 'manual', options = {}) {
