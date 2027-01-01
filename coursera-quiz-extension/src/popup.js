@@ -1,18 +1,14 @@
 /**
- * Popup controller for CourseraCA-guna.dev (Direct access — no login required).
+ * Popup controller for CourseraCA-guna.dev (Direct access - no login required).
+ * Shares DEFAULT_SETTINGS with content/settings scripts via `lib/coursera-utils.js`.
  */
-const DEFAULT_SETTINGS = {
-  geminiApiKey: '',
-  geminiModel: 'gemini-3.5-flash',
-  lowTokenMode: true,
-  skipAnsweredQuestions: false,
-  delayMs: 5000,
-  autoAttemptOnLoad: false,
-  useAttemptFeedback: true,
-  autoSubmitQuiz: false,
-  showFloatingPanel: true,
-};
+const { DEFAULT_SETTINGS } = globalThis.__CourseraCAUtils;
 
+/**
+ * Updates the accessible status banner message and visual tone.
+ * @param {string} msg
+ * @param {'neutral' | 'ok' | 'error'} tone
+ */
 function setStatus(msg, tone = 'neutral') {
   const el = document.getElementById('actionStatus');
   if (!el) return;
@@ -52,6 +48,7 @@ function renderCourseProgress(p) {
   }
   if (fill) {
     fill.style.width = `${pct}%`;
+    fill.setAttribute('aria-valuenow', String(pct));
   }
   if (btn) {
     btn.disabled = Boolean(p.active);
@@ -71,6 +68,10 @@ async function updateSetting(patch) {
   await chrome.storage.local.set({ settings: { ...current, ...patch } });
 }
 
+/**
+ * Loads extension settings, telemetry, and cache counters from `chrome.storage.local`.
+ * @returns {Promise<void>}
+ */
 async function loadState() {
   const statusDot = document.getElementById('statusDot');
   const apiSubtitle = document.getElementById('apiSubtitle');
@@ -128,6 +129,11 @@ async function findCourseraTab() {
   return allCoursera.find((t) => t.active) || allCoursera[0] || null;
 }
 
+/**
+ * Sends a command to the active Coursera tab, dynamically injecting shared utils and content script if needed.
+ * @param {object} payload
+ * @returns {Promise<void>}
+ */
 async function sendToActiveCourseraTab(payload) {
   const tab = await findCourseraTab();
   if (!tab || !tab.id) {
@@ -150,13 +156,13 @@ async function sendToActiveCourseraTab(payload) {
         .catch(() => {});
       await chrome.scripting.executeScript({
         target: { tabId: tab.id, frameIds: [0] },
-        files: ['src/content.js'],
+        files: ['src/lib/coursera-utils.js', 'src/content.js'],
       });
       if (payload.action === 'SKIP_VIDEO') {
         chrome.scripting
           .executeScript({
             target: { tabId: tab.id, allFrames: true },
-            files: ['src/content.js'],
+            files: ['src/lib/coursera-utils.js', 'src/content.js'],
           })
           .catch(() => {});
       }

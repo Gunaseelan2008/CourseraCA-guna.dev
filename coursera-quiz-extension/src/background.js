@@ -12,6 +12,7 @@ const {
   THINKING_BUDGET_MODELS,
   COMPACT_QUIZ_SCHEMA,
   sanitizeModel,
+  validateApiKeyFormat,
   buildQuizPromptParts,
   chunkQuizQuestions,
   parseCompactGeminiJson,
@@ -152,9 +153,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === 'TEST_GEMINI_KEY') {
     (async () => {
       try {
+        const apiKey = String(message.apiKey || '').trim();
+        if (!validateApiKeyFormat(apiKey)) {
+          sendResponse({ ok: false, error: 'Invalid API key format. Expected 16-256 non-whitespace characters.' });
+          return;
+        }
         const model = sanitizeModel(message.model);
         const res = await callGemini({
-          apiKey: message.apiKey,
+          apiKey,
           model,
           contents: [{ parts: [{ text: 'OK' }] }],
           lowTokenMode: true,
@@ -181,6 +187,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         if (!apiKey) {
           sendResponse({ ok: false, error: 'Gemini API key is not configured. Open Settings first.' });
+          return;
+        }
+        if (!validateApiKeyFormat(apiKey)) {
+          sendResponse({ ok: false, error: 'Configured Gemini API key has an invalid format. Check Settings.' });
           return;
         }
 

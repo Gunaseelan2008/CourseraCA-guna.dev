@@ -1,18 +1,13 @@
 /**
- * Settings page controller for CourseraCA-guna.dev (Direct local setup — no login gate).
+ * Settings page controller for CourseraCA-guna.dev (Direct local setup - no login gate).
+ * Shares DEFAULT_SETTINGS with content/popup scripts via `lib/coursera-utils.js`.
  */
-const DEFAULT_SETTINGS = {
-  geminiApiKey: '',
-  geminiModel: 'gemini-3.5-flash',
-  lowTokenMode: true,
-  skipAnsweredQuestions: false,
-  delayMs: 5000,
-  autoAttemptOnLoad: false,
-  useAttemptFeedback: true,
-  autoSubmitQuiz: false,
-  showFloatingPanel: true,
-};
+const { DEFAULT_SETTINGS } = globalThis.__CourseraCAUtils;
 
+/**
+ * Loads saved settings from `chrome.storage.local` and populates form controls.
+ * @returns {Promise<void>}
+ */
 async function loadSettings() {
   const { settings } = await chrome.storage.local.get({
     settings: DEFAULT_SETTINGS,
@@ -40,6 +35,10 @@ async function loadSettings() {
   document.getElementById('showFloatingPanel').checked = merged.showFloatingPanel !== false;
 }
 
+/**
+ * Validates and persists all settings fields into `chrome.storage.local`.
+ * @returns {Promise<void>}
+ */
 async function saveSettings() {
   const delayRaw = parseInt(document.getElementById('delayMs').value, 10);
   const delayMs = Number.isFinite(delayRaw) ? Math.min(30000, Math.max(1000, delayRaw)) : 5000;
@@ -86,6 +85,10 @@ async function saveKeyConfig(quiet = false) {
   }
 }
 
+/**
+ * Validates the entered Gemini API key against the service worker before saving.
+ * @returns {Promise<void>}
+ */
 async function testApiKey() {
   const apiKey = document.getElementById('geminiApiKey').value.trim();
   const model = document.getElementById('geminiModel').value;
@@ -131,6 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isPassword = input.type === 'password';
     input.type = isPassword ? 'text' : 'password';
     btn.textContent = isPassword ? 'Hide' : 'Show';
+    btn.setAttribute('aria-pressed', String(isPassword));
   });
 
   document.getElementById('saveBtn').addEventListener('click', saveSettings);

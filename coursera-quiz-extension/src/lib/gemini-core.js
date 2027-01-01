@@ -87,6 +87,16 @@
   }
 
   /**
+   * Validates that an API key is a trimmed printable non-whitespace ASCII token (16-256 chars).
+   * @param {string} apiKey
+   * @returns {boolean}
+   */
+  function validateApiKeyFormat(apiKey) {
+    const clean = String(apiKey || '').trim();
+    return /^[\x21-\x7E]{16,256}$/.test(clean);
+  }
+
+  /**
    * Normalizes whitespace while preserving leading code indentation on lines.
    * @param {string} str
    * @param {number} maxLen
@@ -102,6 +112,21 @@
       .replace(/\n{3,}/g, '\n\n')
       .trim();
     return clean.length > maxLen ? `${clean.slice(0, maxLen)}…` : clean;
+  }
+
+  /**
+   * Sanitizes DOM-extracted text before embedding it inside an outbound LLM prompt.
+   * Strips control characters, accidental `<script>` / `<style>` blocks, and caps length.
+   * @param {string} str
+   * @param {number} maxLen
+   * @returns {string}
+   */
+  function sanitizePromptText(str, maxLen = 4000) {
+    const stripped = String(str || '')
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+    return compactPreserveLines(stripped, maxLen);
   }
 
   /**
@@ -129,7 +154,7 @@
     for (const q of questions) {
       const typeLabel =
         q.type === 'multiple' ? '[MULTI-SELECT]' : q.type === 'text' ? '[SHORT-TEXT]' : '[SINGLE-CHOICE]';
-      blocks.push(`\nQ${q.idx} ${typeLabel}:\n${compactPreserveLines(q.question, qLimit)}`);
+      blocks.push(`\nQ${q.idx} ${typeLabel}:\n${sanitizePromptText(q.question, qLimit)}`);
 
       if (Array.isArray(q.stemImages) && q.stemImages.length > 0) {
         const refs = [];
@@ -160,7 +185,7 @@
         q.options.forEach((optText, i) => {
           const refTags = optImgMap.get(i);
           const refSuffix = refTags ? ` (see visual ${refTags.join(', ')})` : '';
-          blocks.push(`  [${i}] ${compactPreserveLines(optText, oLimit)}${refSuffix}`);
+          blocks.push(`  [${i}] ${sanitizePromptText(optText, oLimit)}${refSuffix}`);
         });
       }
 
@@ -171,7 +196,7 @@
         blocks.push(`  WC (wrong combinations to avoid): ${q.wrongCombos.map((c) => `[${c.join(',')}]`).join('; ')}`);
       }
       if (q.hint) {
-        blocks.push(`  H (feedback): ${compactPreserveLines(q.hint, 240)}`);
+        blocks.push(`  H (feedback): ${sanitizePromptText(q.hint, 240)}`);
       }
     }
 
@@ -255,7 +280,9 @@
     THINKING_BUDGET_MODELS,
     COMPACT_QUIZ_SCHEMA,
     sanitizeModel,
+    validateApiKeyFormat,
     compactPreserveLines,
+    sanitizePromptText,
     buildQuizPromptParts,
     chunkQuizQuestions,
     parseCompactGeminiJson,

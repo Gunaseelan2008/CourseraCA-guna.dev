@@ -45,7 +45,7 @@
       </header>
 
       <!-- MAIN APP VIEW (Direct access — no login required) -->
-      <div id="mainView" class="main-stack">
+      <main id="mainView" class="main-stack" aria-label="CourseraCA Controls">
         <div id="apiSetupBanner" class="user-bar hidden flow-item" style="--d: 0.08s">
           <div class="user-meta">
             <span class="user-email">Gemini API Key needed for Quiz</span>
@@ -88,7 +88,15 @@
               <span id="courseProgressCount" class="course-count-badge">0 / 0 (0%)</span>
             </div>
             <div class="course-bar-track">
-              <div id="courseProgressFill" class="course-bar-fill"></div>
+              <div
+                id="courseProgressFill"
+                class="course-bar-fill"
+                role="progressbar"
+                aria-label="Course skip progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              ></div>
             </div>
           </div>
         </section>
@@ -131,9 +139,9 @@
         <div id="storageSummary" class="storage-text flow-item" style="--d: 0.29s; text-align: center;">
           Feedback: 0 · Cache: 0
         </div>
-      </div>
+      </main>
 
-      <div id="actionStatus" class="status-banner flow-item" style="--d: 0.31s" aria-live="polite">Ready</div>
+      <div id="actionStatus" class="status-banner flow-item" style="--d: 0.31s" role="status" aria-live="polite">Ready</div>
 
       <!-- Contact Details & Developer Attribution -->
       <section class="contact-card flow-item" style="--d: 0.35s" aria-label="Contact Details">
@@ -181,6 +189,7 @@
         <span><kbd>Alt</kbd>+<kbd>W</kbd> Popup</span>
       </footer>
     </div>
+    <script src="lib/coursera-utils.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

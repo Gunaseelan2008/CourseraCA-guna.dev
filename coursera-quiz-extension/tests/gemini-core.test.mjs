@@ -122,3 +122,17 @@ test('parseCompactGeminiJson handles fenced JSON, dedupes, clamps single-choice,
 
   assert.throws(() => core.parseCompactGeminiJson('{"wrong":[]}', questions), /Invalid JSON structure/);
 });
+
+test('sanitizePromptText strips script/style blocks and control chars while keeping indentation', () => {
+  const dirty = 'def add(a, b):\n    return a + b\u0000\u0007<script>alert(1)</script><style>body{}</style>';
+  const cleaned = core.sanitizePromptText(dirty, 500);
+  assert.equal(cleaned, 'def add(a, b):\n    return a + b');
+  assert.doesNotMatch(cleaned, /<script|<style|\u0000|\u0007/);
+});
+
+test('validateApiKeyFormat accepts valid printable keys and rejects malformed ones', () => {
+  assert.equal(core.validateApiKeyFormat('demo_key_value_123456'), true);
+  assert.equal(core.validateApiKeyFormat('short'), false);
+  assert.equal(core.validateApiKeyFormat('   '), false);
+  assert.equal(core.validateApiKeyFormat('key with spaces inside 123456'), false);
+});

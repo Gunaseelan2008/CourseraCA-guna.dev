@@ -43,6 +43,12 @@ Read the full sequence diagram, module breakdown, and security posture in **[`do
 
 ![CourseraCA-guna.dev Demo Preview](demo/demo-preview.gif)
 
+### Screenshots
+
+| Toolbar Dashboard | Settings & Model Config | Live Coursera Quiz Result |
+| :---: | :---: | :---: |
+| ![Popup Dashboard](demo/screenshots/popup-dashboard.png) | ![Settings Page](demo/screenshots/settings-config.png) | ![Coursera Quiz Result](demo/screenshots/coursera-quiz-result.png) |
+
 Watch the full setup & walkthrough video with audio directly below (or open [`demo/CourseraCA-guna.dev-Demo.mp4`](demo/CourseraCA-guna.dev-Demo.mp4)):
 
 https://github.com/user-attachments/assets/d28d0b13-8db4-40eb-8adb-75570d103e21
@@ -90,15 +96,33 @@ No ZIP extracting or folder hunting needed!
 
 ---
 
+## Impact, Differentiation & Roadmap
+
+- **Why It Stands Out:** Unlike text-only quiz helpers or paid browser extensions that route user keys through third-party servers, **CourseraCA-guna.dev** combines **multimodal vision capture** (`<canvas>`, SVG figures, image options), **reasoning-before-selection structured JSON**, **adaptive negative-feedback memory** (`W:` / `WC:`), and **zero-login local privacy** in one open-source MIT package.
+- **Sustainability Model:** Zero hosting cost by design — users bring their own free-tier Google Gemini API key (with local answer caching drastically cutting repeat token usage).
+- **Planned Roadmap:**
+  - Multi-provider AI adapter support (OpenAI, Claude, Groq, and local Ollama endpoints).
+  - Expanded end-to-end automated regression coverage for Coursera DOM changes.
+  - Enhanced keyboard navigation and screen-reader telemetry across the floating Shadow DOM widget.
+
+---
+
 ## Development, Testing & Building
+
+Run directly from the repository root (delegates cleanly to `coursera-quiz-extension/`):
+
+```bash
+npm run lint           # Syntax check, JSON validation, secret leak scan & README check
+npm test               # Node built-in unit & manifest integrity tests (15 tests)
+npm run check          # Runs lint + test
+npm run build          # Clean, review-friendly dist/ + checksums.sha256.json
+```
+
+Or run optional sealed/hardened builds inside `coursera-quiz-extension/`:
 
 ```bash
 cd coursera-quiz-extension
 npm install            # Installs dev-only optional obfuscator
-npm run lint           # Syntax check, JSON validation, secret leak scan & README check
-npm test               # Node built-in unit & manifest integrity tests
-npm run check          # Runs lint + test
-npm run build          # Clean, review-friendly dist/ + checksums.sha256.json
 npm run build:sealed   # Optional tamper-sealed obfuscated distribution build
 ```
 

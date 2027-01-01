@@ -102,6 +102,7 @@ function extractHtmlParts(htmlText, scriptTagName) {
     throw new Error(`Missing <body> in ${scriptTagName} HTML template`);
   }
   const bodyClean = bodyMatch[1]
+    .replace(/<script[^>]+src=["']lib\/coursera-utils\.js["'][^>]*>\s*<\/script>/gi, '')
     .replace(new RegExp(`<script[^>]+src=["']${scriptTagName}["'][^>]*>\\s*<\\/script>`, 'gi'), '')
     .replace(/<!--[\s\S]*?-->/g, '')
     .replace(/\r?\n\s*/g, ' ')
@@ -114,7 +115,7 @@ function extractHtmlParts(htmlText, scriptTagName) {
 }
 
 function makeShellHtml(cssRel, jsFile) {
-  return `<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title></title><link rel="stylesheet" href="${cssRel}"/></head><body><script src="${jsFile}"></script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title></title><link rel="stylesheet" href="${cssRel}"/></head><body><script src="lib/coursera-utils.js"></script><script src="${jsFile}"></script></body></html>`;
 }
 
 function obfuscateCode(code) {
@@ -225,7 +226,7 @@ function makePageGuardBlock(pageParts, originalCode) {
       __lockPage('Manifest branding mismatch detected.');
       return;
     }
-    if (!document.body || document.body.children.length > 1) {
+    if (!document.body || document.body.children.length > 2) {
       __lockPage('Unexpected HTML shell modification detected.');
       return;
     }

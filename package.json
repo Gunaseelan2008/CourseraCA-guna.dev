@@ -1,0 +1,13 @@
+{
+  "name": "courseraca-guna-dev",
+  "version": "2.1.0",
+  "private": true,
+  "description": "CourseraCA-guna.dev - Open-source Manifest V3 multimodal AI study & course productivity extension",
+  "license": "MIT",
+  "scripts": {
+    "lint": "npm --prefix coursera-quiz-extension run lint",
+    "test": "npm --prefix coursera-quiz-extension test",
+    "build": "npm --prefix coursera-quiz-extension run build",
+    "check": "npm run lint && npm test"
+  }
+}

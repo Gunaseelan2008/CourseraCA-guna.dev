@@ -39,10 +39,10 @@
             </a>
           </div>
           <div class="key-row">
-            <input type="password" id="geminiApiKey" placeholder="AIza... or AQ..." autocomplete="off" />
-            <button type="button" id="toggleKeyBtn" class="ghost-btn">Show</button>
+            <input type="password" id="geminiApiKey" placeholder="AIza... or AQ..." autocomplete="off" aria-describedby="apiKeyHint" />
+            <button type="button" id="toggleKeyBtn" class="ghost-btn" aria-pressed="false" aria-label="Toggle API key visibility">Show</button>
           </div>
-          <p class="hint">Click <strong>Get Free API Key</strong> above -&gt; Create API Key -&gt; copy &amp; paste here (saved locally in your browser only).</p>
+          <p id="apiKeyHint" class="hint">Click <strong>Get Free API Key</strong> above -&gt; Create API Key -&gt; copy &amp; paste here (saved locally in your browser only).</p>
 
           <label for="geminiModel">Gemini Model</label>
           <select id="geminiModel">
@@ -65,7 +65,7 @@
           <div class="test-row">
             <button type="button" id="saveKeyBtn" class="secondary-btn">Save Key</button>
             <button type="button" id="testKeyBtn" class="secondary-btn">Test &amp; Save Key</button>
-            <span id="testKeyStatus" class="inline-status"></span>
+            <span id="testKeyStatus" class="inline-status" role="status" aria-live="polite"></span>
           </div>
         </section>
 
@@ -106,7 +106,7 @@
         </section>
 
         <button type="button" id="saveBtn" class="primary-btn">Save Settings</button>
-        <p id="saveStatus" class="save-status" aria-live="polite"></p>
+        <p id="saveStatus" class="save-status" role="status" aria-live="polite"></p>
       </div>
 
       <section class="section contact-section">
@@ -136,6 +136,7 @@
       </section>
     </main>
 
+    <script src="lib/coursera-utils.js"></script>
     <script src="settings.js"></script>
   </body>
 </html>
