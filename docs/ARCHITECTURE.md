@@ -1,6 +1,6 @@
 # Architecture — CourseraCA-guna.dev (v2.1.0)
 
-This document describes the system architecture, module boundaries, multimodal quiz pipeline, data storage model, and native Windows installer design.
+This document describes the extension architecture, module boundaries, multimodal quiz pipeline, and data storage model.
 
 ## 1. High-Level System Architecture
 
@@ -37,7 +37,6 @@ flowchart TD
 | `src/content.js` | Coursera content script | DOM/iframe question extraction, `<canvas>` & figure capture, Honor Code / Monaco editor exclusion, cache + negative-feedback engine, course video/reading completion, and isolated Shadow DOM UI. |
 | `src/popup.html` / `popup.js` | Extension action popup | Quick-action dashboard, pop-out window support, live token/cache telemetry, and direct settings link. |
 | `src/settings.html` / `settings.js` | Extension options page | BYOK Gemini API key configuration, live key test, model selector, and automation toggles. |
-| `installer/CourseraCASetup.cs` | Windows (.NET 4.x `csc.exe`) | Native standalone setup UI embedding the clean MV3 zip for guided Chrome and Brave installation. |
 
 ## 3. Multimodal Quiz Solving & Adaptive Feedback Flow
 
@@ -71,7 +70,6 @@ sequenceDiagram
 
 - **Clean Build (`npm run build`):** Produces a readable, review-friendly MV3 package inside `dist/` alongside `dist/checksums.sha256.json` containing SHA-256 digests of every file.
 - **Sealed Build (`npm run build:sealed`):** Optional hardened package using `javascript-obfuscator` and three-level SHA-256 cross-file integrity seals for tamper-evident distribution.
-- **Native Windows Installer (`installer/build-installer.ps1`):** Compiles `installer/CourseraCASetup.cs` with the built-in Windows .NET Framework `csc.exe` compiler, embeds a clean extension archive (also emitted as `CourseraCA-guna.dev-Android-Mises.zip` for Android Mises/Kiwi Browser users), and supports `--self-test` and `--extract-to <path>`.
 
 ## 5. Privacy & Security Posture
 

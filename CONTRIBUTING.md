@@ -31,7 +31,6 @@ npm run build:sealed  # Verifies optional sealed dist/ build
 - Add or update unit tests in `tests/` whenever modifying `src/lib/` or `manifest.json`.
 - Follow `.editorconfig` formatting (UTF-8, 2 spaces for JS/JSON/HTML/CSS, 4 spaces for C#).
 - **Never commit secrets:** Do not include API keys, personal emails, tokens, `release/`, `dist/`, or raw `.mp4` captures outside `demo/`.
-- Keep `installer/CourseraCASetup.cs` compatible with C# 5 so it compiles with Windows' built-in .NET Framework 4.x `csc.exe` with zero extra SDK installs.
 
 ## Pull Request Process
 

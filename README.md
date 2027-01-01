@@ -17,8 +17,8 @@
 - **Adaptive Local Cache & Negative-Feedback Memory:** Caches confirmed answers locally in `chrome.storage.local` (0 tokens on repeat) and records incorrect attempts (`W:` / `WC:` constraints + page feedback hints) so retakes avoid repeating wrong selections.
 - **Course Productivity Automation (`Alt + S`):** Marks video lectures and reading supplements complete across an enrolled course with a live progress HUD while skipping unsupported manual tasks (Honor Code inputs, Monaco coding editors, peer-graded tasks).
 - **Isolated Shadow DOM UI:** Compact, draggable floating assistant panel inside Coursera plus a detachable toolbar dashboard popup.
-- **Native Windows 1-Click Installer (`installer/`):** Zero-dependency C# WinForms executable compiled with Windows' built-in .NET Framework 4.x `csc.exe` — no Python, Node, or extra runtimes needed for end users.
-- **Automated Quality & CI:** Modular pure libraries (`src/lib/`), `node --test` unit & manifest tests, static secret/syntax/Markdown linter, and GitHub Actions CI building and self-testing both Linux extension builds and the Windows `.exe`.
+- **Windows One-Click Setup (Releases):** Download the ready-to-run `CourseraCA-guna.dev-Setup.exe` from [GitHub Releases](https://github.com/Gunaseelan2008/CourseraCA-guna.dev/releases/latest) — no Python, Node, or extra runtimes needed.
+- **Automated Quality & CI:** Modular pure libraries (`src/lib/`), `node --test` unit & manifest tests, static secret/syntax/Markdown linter, and GitHub Actions CI.
 
 ---
 
@@ -57,14 +57,14 @@ https://github.com/user-attachments/assets/d28d0b13-8db4-40eb-8adb-75570d103e21
 
 No ZIP extracting or folder hunting needed!
 
-1. Download **`CourseraCA-guna.dev-Setup.exe`** from the latest **GitHub Actions CI artifact / Releases** page *(or build it locally in 2 seconds with `powershell -ExecutionPolicy Bypass -File installer/build-installer.ps1`)*.
+1. Download **`CourseraCA-guna.dev-Setup.exe`** from **[GitHub Releases](https://github.com/Gunaseelan2008/CourseraCA-guna.dev/releases/latest)**.
 2. Double-click **`CourseraCA-guna.dev-Setup.exe`**.
 3. Click your browser button (**Google Chrome** or **Brave Browser**):
    - Extracts the extension permanently to `%LOCALAPPDATA%\CourseraCA-guna.dev\extension`.
-   - Copies the folder path to your clipboard automatically.
-   - Opens `chrome://extensions` (or `brave://extensions`) — just toggle **Developer mode** ON -> **Load unpacked** -> press `Ctrl+V` + `Enter`.
+   - Opens `chrome://extensions` (or `brave://extensions`) automatically and copies the folder path to your clipboard.
+   - Just toggle **Developer mode** ON -> **Load unpacked** -> press `Ctrl+V` + `Enter`.
 
-> *Why not silent auto-load?* Google Chrome 137+ removed `--load-extension` from branded stable builds for security. See [`installer/README.md`](installer/README.md) for technical details.
+> *Why not silent auto-load?* Google Chrome 137+ removed `--load-extension` from branded stable builds for security.
 
 ### Option 2: Load Source Directly (Chrome / Brave / Linux / macOS)
 
@@ -82,7 +82,7 @@ No ZIP extracting or folder hunting needed!
 Chrome on Android does **not** support Chrome extensions, and Coursera's Google Sign-In blocks embedded WebView `.apk` wrappers (`disallowed_useragent`). To run this extension on Android:
 
 1. Install **Mises Browser** or **Kiwi Browser** from Google Play.
-2. Import **`CourseraCA-guna.dev-Android-Mises.zip`** *(built automatically by `installer/build-installer.ps1` and attached to CI artifacts)*.
+2. Download **`CourseraCA-guna.dev-Android-Mises.zip`** from **[GitHub Releases](https://github.com/Gunaseelan2008/CourseraCA-guna.dev/releases/latest)**.
 3. Open **Extensions** -> toggle **Developer mode** ON -> tap **`+ (from .zip/.crx/.user.js)`** -> select the `.zip`.
 
 ---
@@ -110,13 +110,6 @@ npm run build          # Clean, review-friendly dist/ + checksums.sha256.json
 npm run build:sealed   # Optional tamper-sealed obfuscated distribution build
 ```
 
-To compile the native Windows `.exe` installer and Android `.zip` package:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File installer/build-installer.ps1
-.\release\CourseraCA-guna.dev-Setup.exe --self-test
-```
-
 ---
 
 ## Project Structure
@@ -124,15 +117,11 @@ powershell -ExecutionPolicy Bypass -File installer/build-installer.ps1
 ```text
 CourseraCA-guna.dev/
 ├── .github/
-│   ├── workflows/ci.yml           # Automated lint, unit tests, builds & Windows installer CI
+│   ├── workflows/ci.yml           # Automated lint, unit tests & extension builds
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
 ├── docs/
 │   └── ARCHITECTURE.md            # System & sequence diagrams, privacy & build design
-├── installer/
-│   ├── CourseraCASetup.cs         # Native C# WinForms 1-click installer (zero dependencies)
-│   ├── build-installer.ps1        # Builds Windows .exe + Android Mises/Kiwi .zip
-│   └── README.md
 ├── demo/                          # Preview GIF & compressed 720p walkthrough MP4
 ├── coursera-quiz-extension/
 │   ├── manifest.json              # MV3 manifest (v2.1.0)

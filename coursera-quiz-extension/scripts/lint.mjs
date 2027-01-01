@@ -61,7 +61,6 @@ const secretPatterns = [
 const scanTargets = [
   ...walkFiles(path.join(extRoot, 'src'), ['.js', '.html', '.css']),
   ...walkFiles(path.join(extRoot, 'scripts'), ['.js', '.mjs']),
-  ...walkFiles(path.join(repoRoot, 'installer'), ['.cs', '.ps1', '.md']),
   path.join(repoRoot, 'README.md'),
 ];
 

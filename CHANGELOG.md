@@ -5,16 +5,14 @@ All notable changes to **CourseraCA-guna.dev** are documented in this file. The 
 ## [2.1.0] - 2027-01-01
 
 ### Added
-- **Native Windows One-Click Installer (`installer/`):** Zero-dependency C# WinForms executable compiled with Windows' built-in .NET Framework 4.x `csc.exe`, featuring:
-  - Guided 3-second setup for Google Chrome and Brave Browser (auto-extract, clipboard copy, opens extensions page).
-  - Clean Uninstall, Open Folder, Copy Path, and CLI flags (`--self-test`, `--extract-to`).
-- **Android Packaging:** `build-installer.ps1` now emits `CourseraCA-guna.dev-Android-Mises.zip` for Mises/Kiwi Browser users on Android.
+- **Windows One-Click Installer (GitHub Releases):** Prebuilt `CourseraCA-guna.dev-Setup.exe` published on GitHub Releases for guided 3-second Google Chrome and Brave setup (auto-extracts extension, opens extensions page, copies folder path to clipboard).
+- **Android Packaging (GitHub Releases):** `CourseraCA-guna.dev-Android-Mises.zip` published on GitHub Releases for Mises/Kiwi Browser users on Android.
 - **Modular Core Libraries:** Extracted pure helpers into `src/lib/gemini-core.js` and `src/lib/coursera-utils.js`.
 - **Automated Quality Tooling:**
   - `scripts/lint.mjs` (syntax checks, JSON validation, secret leak scanner, README Markdown image check).
   - `tests/*.test.mjs` using Node's built-in `node --test` runner (unit tests for prompt building, chunking, JSON parsing, route parsing, noise stripping, and MV3 manifest integrity).
-  - `.github/workflows/ci.yml` running lint, tests, clean/sealed builds on Linux, and compiling + self-testing the Windows `.exe` installer on Windows.
-- **Documentation Suite:** Added `docs/ARCHITECTURE.md` (with Mermaid diagrams), `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `installer/README.md`, and `.editorconfig`.
+  - `.github/workflows/ci.yml` running lint, tests, and clean/sealed extension builds.
+- **Documentation Suite:** Added `docs/ARCHITECTURE.md` (with Mermaid diagrams), `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, and `.editorconfig`.
 
 ### Changed
 - Default `npm run build` now produces a clean, transparent, review-friendly `dist/` bundle with `checksums.sha256.json`. Heavy obfuscation/tamper-sealing moved to opt-in `npm run build:sealed`.
